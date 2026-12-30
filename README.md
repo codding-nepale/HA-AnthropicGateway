@@ -112,10 +112,46 @@ if the SDK no longer exposes `AsyncAnthropic`, setup fails loudly instead of
 letting the key reach the default host. And it declares the `anthropic`
 package as a requirement, so the wrapper is in place before any client exists.
 
+That requirement deliberately carries **no version**. Home Assistant treats an
+unversioned requirement as met by whatever is already installed, so it never
+fights the exact pin the official Anthropic integration sets — and pinning the
+same version here would force a downgrade on the day Home Assistant moves that
+pin forward.
+
 It reloads the gateway's Anthropic entry at startup, but only when that entry
 has actually failed — `SETUP_ERROR`, `SETUP_RETRY` or `NOT_LOADED`. Home
 Assistant marks a healthy `LOADED` entry as "recoverable" too, so relying on
 that flag would reload a working entry on every restart.
+
+## Model names a gateway does not send
+
+Home Assistant draws its model picker from each model's `display_name`. A
+gateway answering `/v1/models` in the OpenAI shape has no such field, so the
+SDK parses it as `None` and Home Assistant hands `{"label": None}` to a
+selector whose schema requires a string. The validation error comes back as a
+bare `400 Bad Request` with an empty body: the conversation dialog cannot be
+opened at all, and nothing is written to the log to say why.
+
+This integration fills that gap, for its own clients only, by reading a name
+out of the model's own identifier:
+
+| Served as | Shown as |
+|---|---|
+| `claude-haiku-5-5` | Claude Haiku 5.5 |
+| `claude-opus-5-6` | Claude Opus 5.6 |
+| `claude-sonnet-4-5-20250929` | Claude Sonnet 4.5 20250929 |
+
+The rule reads the shape of the string rather than a list of known models, so
+a model released tomorrow needs no change here. A name the gateway did send is
+never overwritten, and a client talking to `api.anthropic.com` is never
+touched.
+
+Nothing else is filled in. A gateway that omits `capabilities` leaves Home
+Assistant without the thinking and effort settings, and its models out of the
+AI-task picker — that field still accepts a model id typed by hand. Inventing
+a partial `capabilities` object would be worse than leaving it absent: Home
+Assistant raises an `AttributeError` on a half-filled one rather than ignoring
+it.
 
 ## What it does not do
 

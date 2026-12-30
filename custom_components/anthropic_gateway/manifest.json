@@ -1,7 +1,7 @@
 {
   "domain": "anthropic_gateway",
   "name": "Anthropic Gateway",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "documentation": "https://github.com/codding-nepale/HA-AnthropicGateway",
   "issue_tracker": "https://github.com/codding-nepale/HA-AnthropicGateway/issues",
   "config_flow": true,

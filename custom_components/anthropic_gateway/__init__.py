@@ -9,16 +9,23 @@ would read the same address.
 This integration therefore wraps the SDK's client constructor and picks the
 address from the key presented. Keys are held in a routing table rather than
 captured in the wrapper, so removing this integration's entry stops the
-redirection immediately and nothing stays patched behind it.
+redirection immediately: the wrapper itself stays in place for the life of
+the process, but an empty table leaves it with nothing to do.
 
 The wrapper is installed once, never logs a key, and disables itself if the
 SDK's signature ever changes.
+
+A gateway also tends to answer /v1/models in the OpenAI shape, without the
+display names Home Assistant draws its model picker from. See
+model_metadata, which derives a name from each model's own identifier so a
+model released tomorrow needs no change here.
 """
 
 from __future__ import annotations
 
 import importlib
 import logging
+import threading
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -37,12 +44,18 @@ from .const import (
     NO_PACKAGE,
     SDK_CHANGED,
 )
+from .model_metadata import install as install_metadata_repair
+from .model_metadata import remember_routed_client
 
 _LOGGER = logging.getLogger(__name__)
 
 # key -> base address. Read by the wrapper on every client it builds, so an
 # entry that is unloaded stops redirecting at once.
 _ROUTES: dict[str, str] = {}
+
+# Two entries set up at once reach the installer from two executor threads,
+# and reading the marker then setting it is not one step.
+_INSTALL_LOCK = threading.Lock()
 
 # The only states where reloading means anything: the entry failed, usually
 # because it was set up before the wrapper was installed. Home Assistant also
@@ -127,24 +140,35 @@ def _install_wrapper() -> str:
         )
         return SDK_CHANGED
 
-    if getattr(client_class, "_anthropic_gateway_installed", False):
-        return INSTALLED
+    with _INSTALL_LOCK:
+        if not getattr(client_class, "_anthropic_gateway_installed", False):
+            original = client_class.__init__
 
-    original = client_class.__init__
+            def _init(self: Any, *args: Any, **kwargs: Any) -> Any:
+                # Leave the call alone if the caller already chose an address,
+                # and redirect only keys this integration is currently routing.
+                address = _ROUTES.get(kwargs.get("api_key"))
+                if address and kwargs.get("base_url") is None:
+                    kwargs["base_url"] = address
+                    _LOGGER.debug("Anthropic client pointed at a gateway.")
+                built = original(self, *args, **kwargs)
+                if address:
+                    # Remembered by identity for the metadata repair, and keyed
+                    # on the key rather than on what was just done: the SDK's
+                    # own copy() passes base_url back in, so a copy would
+                    # otherwise be forgotten.
+                    remember_routed_client(self)
+                return built
 
-    def _init(self: Any, *args: Any, **kwargs: Any) -> Any:
-        # Leave the call alone if the caller already chose an address, and
-        # redirect only keys this integration is currently routing.
-        if kwargs.get("base_url") is None:
-            address = _ROUTES.get(kwargs.get("api_key"))
-            if address:
-                kwargs["base_url"] = address
-                _LOGGER.debug("Anthropic client pointed at a gateway.")
-        return original(self, *args, **kwargs)
+            client_class.__init__ = _init
+            client_class._anthropic_gateway_installed = True
+            _LOGGER.info("Wrapper installed; routed keys will reach their gateway.")
 
-    client_class.__init__ = _init
-    client_class._anthropic_gateway_installed = True
-    _LOGGER.info("Wrapper installed; routed keys will reach their gateway.")
+    # Only once redirection is in place. A gateway may answer /v1/models
+    # without the names Home Assistant draws its model picker from, but
+    # repairing that must never be the reason a key keeps reaching
+    # api.anthropic.com -- so it comes last, and it never raises.
+    install_metadata_repair()
     return INSTALLED
 
 
