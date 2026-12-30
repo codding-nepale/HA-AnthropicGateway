@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic gateway",
+        "description": "Enter the address of your gateway and the key it expects. Home Assistant checks both before saving.",
+        "data": {
+          "base_url": "Gateway address",
+          "api_key": "Gateway key"
+        },
+        "data_description": {
+          "base_url": "The service root, without /v1 — the Anthropic SDK appends that itself.",
+          "api_key": "Sent as the x-api-key header, exactly as Anthropic expects it."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the gateway.",
+      "invalid_auth": "The gateway rejected this key.",
+      "unknown": "Could not reach the gateway."
+    },
+    "abort": {
+      "already_configured": "This gateway is already set up."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Anthropic SDK has changed",
+      "description": "AsyncAnthropic was not found in the installed Anthropic SDK, so this integration cannot redirect anything. Check whether an update is available."
+    },
+    "gateway_entry_failed": {
+      "title": "The gateway entry is not loading",
+      "description": "The Anthropic entry using this gateway's key failed to set up. Check the address, the key, and that the gateway is reachable."
+    },
+    "key_exposed": {
+      "title": "Gateway key sent to Anthropic",
+      "description": "An Anthropic entry using this gateway's key was set up before the redirection was in place, so the key reached api.anthropic.com. Rotate that key."
+    }
+  }
+}

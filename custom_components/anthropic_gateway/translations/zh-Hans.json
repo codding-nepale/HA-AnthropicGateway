@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic 网关",
+        "description": "请输入网关地址及其所需的密钥。Home Assistant 会在保存前验证两者。",
+        "data": {
+          "base_url": "网关地址",
+          "api_key": "网关密钥"
+        },
+        "data_description": {
+          "base_url": "服务根地址，不含 /v1 —— Anthropic SDK 会自行附加。",
+          "api_key": "以 x-api-key 请求头发送，与 Anthropic 的要求一致。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接到网关。",
+      "invalid_auth": "网关拒绝了此密钥。",
+      "unknown": "无法连接到网关。"
+    },
+    "abort": {
+      "already_configured": "该网关已配置。"
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Anthropic SDK 已更改",
+      "description": "在已安装的 Anthropic SDK 中未找到 AsyncAnthropic，因此本集成无法进行任何重定向。请检查是否有更新。"
+    },
+    "gateway_entry_failed": {
+      "title": "网关条目未加载",
+      "description": "使用此网关密钥的 Anthropic 条目设置失败。请检查地址、密钥以及网关是否可访问。"
+    },
+    "key_exposed": {
+      "title": "网关密钥已发送至 Anthropic",
+      "description": "使用此网关密钥的 Anthropic 条目在重定向生效前已完成设置，密钥因此到达了 api.anthropic.com。请更换该密钥。"
+    }
+  }
+}

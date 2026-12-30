@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic-gateway",
+        "description": "Ange adressen till din gateway och nyckeln den förväntar sig. Home Assistant kontrollerar båda innan de sparas.",
+        "data": {
+          "base_url": "Gateway-adress",
+          "api_key": "Gateway-nyckel"
+        },
+        "data_description": {
+          "base_url": "Tjänstens rot, utan /v1 — Anthropic-SDK:t lägger till det själv.",
+          "api_key": "Skickas som x-api-key-huvud, precis som Anthropic förväntar sig."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunde inte nå gatewayen.",
+      "invalid_auth": "Gatewayen avvisade den här nyckeln.",
+      "unknown": "Kunde inte nå gatewayen."
+    },
+    "abort": {
+      "already_configured": "Den här gatewayen är redan konfigurerad."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Anthropic-SDK:t har ändrats",
+      "description": "AsyncAnthropic hittades inte i det installerade Anthropic-SDK:t, så den här integrationen kan inte omdirigera något. Se efter en uppdatering."
+    },
+    "gateway_entry_failed": {
+      "title": "Gateway-posten läses inte in",
+      "description": "Anthropic-posten med den här gatewayens nyckel kunde inte konfigureras. Kontrollera adress, nyckel och att gatewayen går att nå."
+    },
+    "key_exposed": {
+      "title": "Gateway-nyckel skickad till Anthropic",
+      "description": "En Anthropic-post med den här gatewayens nyckel skapades innan omdirigeringen fanns på plats, så nyckeln nådde api.anthropic.com. Byt ut den nyckeln."
+    }
+  }
+}

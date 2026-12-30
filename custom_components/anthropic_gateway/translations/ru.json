@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Шлюз Anthropic",
+        "description": "Укажите адрес шлюза и ключ, который он ожидает. Home Assistant проверит оба перед сохранением.",
+        "data": {
+          "base_url": "Адрес шлюза",
+          "api_key": "Ключ шлюза"
+        },
+        "data_description": {
+          "base_url": "Корень службы, без /v1 — SDK Anthropic добавляет его сам.",
+          "api_key": "Отправляется в заголовке x-api-key, как и ожидает Anthropic."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось связаться со шлюзом.",
+      "invalid_auth": "Шлюз отклонил этот ключ.",
+      "unknown": "Не удалось связаться со шлюзом."
+    },
+    "abort": {
+      "already_configured": "Этот шлюз уже настроен."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "SDK Anthropic изменился",
+      "description": "AsyncAnthropic не найден в установленном SDK Anthropic, поэтому интеграция ничего не перенаправит. Проверьте наличие обновления."
+    },
+    "gateway_entry_failed": {
+      "title": "Запись шлюза не загружается",
+      "description": "Запись Anthropic с ключом этого шлюза не настроилась. Проверьте адрес, ключ и доступность шлюза."
+    },
+    "key_exposed": {
+      "title": "Ключ шлюза отправлен в Anthropic",
+      "description": "Запись Anthropic с ключом этого шлюза была создана до того, как заработало перенаправление, поэтому ключ ушёл на api.anthropic.com. Замените этот ключ."
+    }
+  }
+}

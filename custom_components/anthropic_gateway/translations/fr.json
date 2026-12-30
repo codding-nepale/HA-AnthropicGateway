@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Passerelle Anthropic",
+        "description": "Indiquez l'adresse de votre passerelle et la clé qu'elle attend. Home Assistant vérifie les deux avant d'enregistrer.",
+        "data": {
+          "base_url": "Adresse de la passerelle",
+          "api_key": "Clé de la passerelle"
+        },
+        "data_description": {
+          "base_url": "La racine du service, sans /v1 — le SDK Anthropic l'ajoute lui-même.",
+          "api_key": "Envoyée dans l'en-tête x-api-key, telle qu'Anthropic l'attend."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre la passerelle.",
+      "invalid_auth": "La passerelle a refusé cette clé.",
+      "unknown": "Impossible de joindre la passerelle."
+    },
+    "abort": {
+      "already_configured": "Cette passerelle est déjà configurée."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Le SDK Anthropic a changé",
+      "description": "AsyncAnthropic est introuvable dans le SDK Anthropic installé : cette intégration ne peut rien rediriger. Vérifiez s'il existe une mise à jour."
+    },
+    "gateway_entry_failed": {
+      "title": "L'entrée de la passerelle ne se charge pas",
+      "description": "L'entrée Anthropic qui utilise la clé de cette passerelle n'a pas démarré. Vérifiez l'adresse, la clé, et que la passerelle est joignable."
+    },
+    "key_exposed": {
+      "title": "Clé de passerelle envoyée à Anthropic",
+      "description": "Une entrée Anthropic utilisant la clé de cette passerelle a démarré avant que la redirection ne soit en place : la clé est donc parvenue à api.anthropic.com. Changez cette clé."
+    }
+  }
+}

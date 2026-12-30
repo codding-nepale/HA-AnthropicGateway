@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic-Gateway",
+        "description": "Geben Sie die Adresse Ihres Gateways und den erwarteten Schlüssel ein. Home Assistant prüft beides vor dem Speichern.",
+        "data": {
+          "base_url": "Gateway-Adresse",
+          "api_key": "Gateway-Schlüssel"
+        },
+        "data_description": {
+          "base_url": "Die Basisadresse ohne /v1 — das hängt das Anthropic-SDK selbst an.",
+          "api_key": "Wird als x-api-key-Header gesendet, genau wie Anthropic es erwartet."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das Gateway ist nicht erreichbar.",
+      "invalid_auth": "Das Gateway hat diesen Schlüssel abgelehnt.",
+      "unknown": "Das Gateway ist nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses Gateway ist bereits eingerichtet."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Das Anthropic-SDK hat sich geändert",
+      "description": "AsyncAnthropic wurde im installierten Anthropic-SDK nicht gefunden, daher kann diese Integration nichts umleiten. Prüfen Sie auf ein Update."
+    },
+    "gateway_entry_failed": {
+      "title": "Der Gateway-Eintrag wird nicht geladen",
+      "description": "Der Anthropic-Eintrag mit dem Schlüssel dieses Gateways konnte nicht eingerichtet werden. Prüfen Sie Adresse, Schlüssel und Erreichbarkeit."
+    },
+    "key_exposed": {
+      "title": "Gateway-Schlüssel an Anthropic gesendet",
+      "description": "Ein Anthropic-Eintrag mit dem Schlüssel dieses Gateways wurde eingerichtet, bevor die Umleitung aktiv war; der Schlüssel erreichte api.anthropic.com. Wechseln Sie diesen Schlüssel."
+    }
+  }
+}

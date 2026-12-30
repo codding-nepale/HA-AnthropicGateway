@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic-gateway",
+        "description": "Voer het adres van je gateway in en de sleutel die hij verwacht. Home Assistant controleert beide voor het opslaan.",
+        "data": {
+          "base_url": "Gateway-adres",
+          "api_key": "Gateway-sleutel"
+        },
+        "data_description": {
+          "base_url": "De basis van de dienst, zonder /v1 — de Anthropic-SDK voegt dat zelf toe.",
+          "api_key": "Verzonden als x-api-key-header, precies zoals Anthropic verwacht."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan de gateway niet bereiken.",
+      "invalid_auth": "De gateway heeft deze sleutel geweigerd.",
+      "unknown": "Kan de gateway niet bereiken."
+    },
+    "abort": {
+      "already_configured": "Deze gateway is al ingesteld."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "De Anthropic-SDK is gewijzigd",
+      "description": "AsyncAnthropic is niet gevonden in de geïnstalleerde Anthropic-SDK, dus deze integratie kan niets omleiden. Kijk of er een update is."
+    },
+    "gateway_entry_failed": {
+      "title": "De gateway-invoer laadt niet",
+      "description": "De Anthropic-invoer met de sleutel van deze gateway kon niet worden ingesteld. Controleer adres, sleutel en bereikbaarheid."
+    },
+    "key_exposed": {
+      "title": "Gateway-sleutel naar Anthropic gestuurd",
+      "description": "Een Anthropic-invoer met de sleutel van deze gateway is ingesteld voordat de omleiding actief was, dus de sleutel bereikte api.anthropic.com. Vervang die sleutel."
+    }
+  }
+}

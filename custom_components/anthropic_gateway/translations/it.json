@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gateway Anthropic",
+        "description": "Inserisci l'indirizzo del gateway e la chiave che si aspetta. Home Assistant li verifica prima di salvare.",
+        "data": {
+          "base_url": "Indirizzo del gateway",
+          "api_key": "Chiave del gateway"
+        },
+        "data_description": {
+          "base_url": "La radice del servizio, senza /v1 — l'SDK Anthropic lo aggiunge da sé.",
+          "api_key": "Inviata nell'intestazione x-api-key, come Anthropic si aspetta."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile raggiungere il gateway.",
+      "invalid_auth": "Il gateway ha rifiutato questa chiave.",
+      "unknown": "Impossibile raggiungere il gateway."
+    },
+    "abort": {
+      "already_configured": "Questo gateway è già configurato."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "L'SDK Anthropic è cambiato",
+      "description": "AsyncAnthropic non è stato trovato nell'SDK Anthropic installato, quindi questa integrazione non può reindirizzare nulla. Verifica se esiste un aggiornamento."
+    },
+    "gateway_entry_failed": {
+      "title": "La voce del gateway non si carica",
+      "description": "La voce Anthropic che usa la chiave di questo gateway non è riuscita a configurarsi. Verifica indirizzo, chiave e raggiungibilità."
+    },
+    "key_exposed": {
+      "title": "Chiave del gateway inviata ad Anthropic",
+      "description": "Una voce Anthropic con la chiave di questo gateway è stata configurata prima che il reindirizzamento fosse attivo: la chiave è arrivata ad api.anthropic.com. Sostituisci quella chiave."
+    }
+  }
+}

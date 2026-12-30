@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pasarela de Anthropic",
+        "description": "Indica la dirección de tu pasarela y la clave que espera. Home Assistant comprueba ambas antes de guardar.",
+        "data": {
+          "base_url": "Dirección de la pasarela",
+          "api_key": "Clave de la pasarela"
+        },
+        "data_description": {
+          "base_url": "La raíz del servicio, sin /v1 — el SDK de Anthropic lo añade solo.",
+          "api_key": "Se envía en la cabecera x-api-key, tal como Anthropic la espera."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se ha podido contactar con la pasarela.",
+      "invalid_auth": "La pasarela ha rechazado esta clave.",
+      "unknown": "No se ha podido contactar con la pasarela."
+    },
+    "abort": {
+      "already_configured": "Esta pasarela ya está configurada."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "El SDK de Anthropic ha cambiado",
+      "description": "No se ha encontrado AsyncAnthropic en el SDK de Anthropic instalado, así que esta integración no puede redirigir nada. Comprueba si hay una actualización."
+    },
+    "gateway_entry_failed": {
+      "title": "La entrada de la pasarela no se carga",
+      "description": "La entrada de Anthropic que usa la clave de esta pasarela no ha podido configurarse. Comprueba la dirección, la clave y que la pasarela sea accesible."
+    },
+    "key_exposed": {
+      "title": "Clave de la pasarela enviada a Anthropic",
+      "description": "Una entrada de Anthropic con la clave de esta pasarela se configuró antes de que la redirección estuviera activa, así que la clave llegó a api.anthropic.com. Cambia esa clave."
+    }
+  }
+}

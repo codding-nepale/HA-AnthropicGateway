@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anthropic-gateway",
+        "description": "Angiv adressen på din gateway og den nøgle, den forventer. Home Assistant kontrollerer begge før de gemmes.",
+        "data": {
+          "base_url": "Gateway-adresse",
+          "api_key": "Gateway-nøgle"
+        },
+        "data_description": {
+          "base_url": "Tjenestens rod, uden /v1 — Anthropic-SDK'et tilføjer det selv.",
+          "api_key": "Sendes som x-api-key-header, præcis som Anthropic forventer."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke nå gatewayen.",
+      "invalid_auth": "Gatewayen afviste denne nøgle.",
+      "unknown": "Kunne ikke nå gatewayen."
+    },
+    "abort": {
+      "already_configured": "Denne gateway er allerede opsat."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "Anthropic-SDK'et er ændret",
+      "description": "AsyncAnthropic blev ikke fundet i det installerede Anthropic-SDK, så denne integration kan ikke omdirigere noget. Se efter en opdatering."
+    },
+    "gateway_entry_failed": {
+      "title": "Gateway-posten indlæses ikke",
+      "description": "Anthropic-posten med denne gateways nøgle kunne ikke opsættes. Kontrollér adresse, nøgle og at gatewayen kan nås."
+    },
+    "key_exposed": {
+      "title": "Gateway-nøgle sendt til Anthropic",
+      "description": "En Anthropic-post med denne gateways nøgle blev oprettet, før omdirigeringen var på plads, så nøglen nåede api.anthropic.com. Udskift den nøgle."
+    }
+  }
+}

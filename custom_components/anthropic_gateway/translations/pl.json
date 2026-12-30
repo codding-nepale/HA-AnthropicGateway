@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brama Anthropic",
+        "description": "Podaj adres swojej bramy i klucz, którego oczekuje. Home Assistant sprawdzi oba przed zapisaniem.",
+        "data": {
+          "base_url": "Adres bramy",
+          "api_key": "Klucz bramy"
+        },
+        "data_description": {
+          "base_url": "Główny adres usługi, bez /v1 — SDK Anthropic dodaje to samo.",
+          "api_key": "Wysyłany w nagłówku x-api-key, dokładnie tak jak oczekuje Anthropic."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z bramą.",
+      "invalid_auth": "Brama odrzuciła ten klucz.",
+      "unknown": "Nie można połączyć się z bramą."
+    },
+    "abort": {
+      "already_configured": "Ta brama jest już skonfigurowana."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "SDK Anthropic uległo zmianie",
+      "description": "Nie znaleziono AsyncAnthropic w zainstalowanym SDK Anthropic, więc ta integracja niczego nie przekieruje. Sprawdź, czy jest aktualizacja."
+    },
+    "gateway_entry_failed": {
+      "title": "Wpis bramy nie wczytuje się",
+      "description": "Wpis Anthropic używający klucza tej bramy nie został skonfigurowany. Sprawdź adres, klucz i dostępność bramy."
+    },
+    "key_exposed": {
+      "title": "Klucz bramy wysłany do Anthropic",
+      "description": "Wpis Anthropic z kluczem tej bramy powstał, zanim przekierowanie zadziałało, więc klucz trafił do api.anthropic.com. Wymień ten klucz."
+    }
+  }
+}

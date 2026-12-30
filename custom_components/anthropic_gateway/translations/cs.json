@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brána Anthropic",
+        "description": "Zadejte adresu své brány a klíč, který očekává. Home Assistant obojí ověří před uložením.",
+        "data": {
+          "base_url": "Adresa brány",
+          "api_key": "Klíč brány"
+        },
+        "data_description": {
+          "base_url": "Kořen služby, bez /v1 — SDK Anthropic si jej doplní samo.",
+          "api_key": "Odesílá se v hlavičce x-api-key, přesně jak Anthropic očekává."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Bránu se nepodařilo kontaktovat.",
+      "invalid_auth": "Brána tento klíč odmítla.",
+      "unknown": "Bránu se nepodařilo kontaktovat."
+    },
+    "abort": {
+      "already_configured": "Tato brána je už nastavena."
+    }
+  },
+  "issues": {
+    "sdk_changed": {
+      "title": "SDK Anthropic se změnilo",
+      "description": "AsyncAnthropic nebyl v nainstalovaném SDK Anthropic nalezen, takže tato integrace nemůže nic přesměrovat. Zkontrolujte aktualizace."
+    },
+    "gateway_entry_failed": {
+      "title": "Záznam brány se nenačítá",
+      "description": "Záznam Anthropic s klíčem této brány se nepodařilo nastavit. Zkontrolujte adresu, klíč a dostupnost brány."
+    },
+    "key_exposed": {
+      "title": "Klíč brány odeslán Anthropicu",
+      "description": "Záznam Anthropic s klíčem této brány vznikl dřív, než bylo přesměrování funkční, takže klíč dorazil na api.anthropic.com. Tento klíč vyměňte."
+    }
+  }
+}

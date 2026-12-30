@@ -8,8 +8,8 @@ Send Home Assistant's built-in **Anthropic** integration to an endpoint of your
 choosing instead of `api.anthropic.com` — while an ordinary entry on the
 official API keeps working next to it.
 
-About a hundred lines, and no fork: the official integration stays official and
-keeps receiving its updates.
+Set up from the interface, in fifteen languages. No fork: the official
+integration stays official and keeps receiving its updates.
 
 ## What this is for
 
@@ -45,24 +45,24 @@ The SDK also reads a profile file, but only when **no key** is passed as an
 argument. Home Assistant always passes one, so that road is closed too.
 
 This integration takes the remaining one: it wraps the SDK's client
-constructor and picks the address from the key presented.
+constructor and keeps a small routing table.
 
 | Key presented | Where the request goes |
 |---|---|
-| The key declared in `configuration.yaml` | Your gateway |
+| A key this integration is routing | Its gateway |
 | Any other key | `api.anthropic.com`, unchanged |
+
+Because routing is a table rather than something captured inside the wrapper,
+removing a gateway stops its redirection at once.
 
 ## Requirements
 
 - Home Assistant **2024.9** or newer — the release that introduced the
   Anthropic integration.
-- A gateway speaking the **Anthropic Messages API**: a `/v1/messages`
-  endpoint authenticating with the **`x-api-key`** header. Gateways that only
-  accept `Authorization: Bearer` will not work, because Home Assistant hands
-  the key to the SDK, which sends it as `x-api-key`.
-- The gateway's **base address** — the service root, *not* ending in `/v1`.
-  The SDK appends that itself. If the suffix is left on, the integration
-  strips it and says so in the log.
+- A gateway speaking the **Anthropic Messages API**: `/v1/models` and
+  `/v1/messages`, authenticating with the **`x-api-key`** header. Gateways
+  that only accept `Authorization: Bearer` will not work, because Home
+  Assistant hands the key to the SDK, which sends it as `x-api-key`.
 
 ## Install
 
@@ -72,57 +72,50 @@ constructor and picks the address from the key presented.
 **By hand** — copy `custom_components/anthropic_gateway/` into your
 `config/custom_components/` folder and restart.
 
-## Configuration
+## Setting it up — order matters
 
-In `secrets.yaml`:
+1. **Add this integration first.** *Settings → Devices and services → Add
+   integration → Anthropic Gateway*. Give it the gateway's base address and
+   its key. It asks the gateway for its model list before saving, so a wrong
+   address or a rejected key is caught on the spot rather than later.
+2. **Then the official Anthropic entry**, if you want one, with your
+   Anthropic key. It goes straight to `api.anthropic.com`, untouched.
+3. **Then the Anthropic entry for the gateway**, with the gateway key. Home
+   Assistant validates it by calling the API — and because that key is being
+   routed, the call already goes to your gateway.
 
-```yaml
-anthropic_gateway_url: "https://your.gateway"
-anthropic_gateway_key: "your-gateway-key"
-```
+Adding the gateway's Anthropic entry **before** this integration sends that
+key to `api.anthropic.com`, where it is rejected. The integration notices on
+the next start, redirects the entry, and raises a repair telling you to
+**rotate the key** — because it did leave your control, however briefly.
 
-In `configuration.yaml`:
+## What it tells you
 
-```yaml
-anthropic_gateway:
-  base_url: !secret anthropic_gateway_url
-  key: !secret anthropic_gateway_key
-```
+Three repairs, in the interface rather than buried in the log:
 
-Then restart.
-
-## Setting up the two entries — order matters
-
-1. **The official entry first.** *Settings → Devices and services → Add
-   integration → Anthropic*, with an Anthropic key. Nothing special happens:
-   it goes straight to `api.anthropic.com`. Rename it to something
-   recognisable, for instance *Anthropic direct*.
-2. **Then the gateway entry.** Add Anthropic a second time, with the gateway
-   key. Home Assistant validates it by calling the API — and because the key
-   matches the one declared in the configuration, that call already goes to
-   the gateway. Rename it, for instance *Gateway*.
-
-Creating the gateway entry **before** installing this integration makes its
-validation call reach Anthropic instead, where it is rejected and the entry
-fails. Nothing is lost: once the integration is in place, it reloads that
-entry on the next restart by itself.
+| Repair | Meaning |
+|---|---|
+| **Gateway key sent to Anthropic** | The order above was not followed. Rotate that key. |
+| **The gateway entry is not loading** | The address, the key or the gateway itself is wrong. |
+| **Anthropic SDK has changed** | `AsyncAnthropic` is gone from the SDK; the integration refuses to load rather than silently let requests reach the default host. |
 
 ## How it works
 
-At startup the integration wraps `anthropic.AsyncAnthropic.__init__`. On every
-client built afterwards it compares the `api_key` argument with the declared
-key; on a match, and only when the caller has not already chosen one, it fills
-in `base_url`.
+At setup the integration wraps `anthropic.AsyncAnthropic.__init__` and adds
+the entry's key to its routing table. On every client built afterwards it
+looks the `api_key` argument up in that table; on a hit, and only when the
+caller has not already chosen an address, it fills in `base_url`.
 
-It is careful in three ways. It never logs a key, not even a truncated one. It
-installs once, so reloading cannot stack wrappers. And if a future SDK no
-longer exposes `AsyncAnthropic`, it logs that and does nothing, rather than
-breaking the integration it extends.
+It is careful in four ways. It **never logs a key**, not even a truncated one.
+It installs **once**, so reloading cannot stack wrappers. It **fails closed**:
+if the SDK no longer exposes `AsyncAnthropic`, setup fails loudly instead of
+letting the key reach the default host. And it declares the `anthropic`
+package as a requirement, so the wrapper is in place before any client exists.
 
-It also reloads the gateway entry at startup, but only when that entry has
-actually failed — `SETUP_ERROR`, `SETUP_RETRY` or `NOT_LOADED`. Home Assistant
-marks a healthy `LOADED` entry as "recoverable" too, so relying on that flag
-would reload a working entry on every restart.
+It reloads the gateway's Anthropic entry at startup, but only when that entry
+has actually failed — `SETUP_ERROR`, `SETUP_RETRY` or `NOT_LOADED`. Home
+Assistant marks a healthy `LOADED` entry as "recoverable" too, so relying on
+that flag would reload a working entry on every restart.
 
 ## What it does not do
 
@@ -131,8 +124,13 @@ would reload a working entry on every restart.
   whatever calls the conversation agents.
 - **It does not translate protocols.** A gateway speaking the OpenAI API is a
   different problem — point Home Assistant's OpenAI integration at that one.
-- **It touches nothing else.** Any key other than the declared one behaves
-  exactly as it did before this integration existed.
+- **It touches nothing else.** Any key it is not routing behaves exactly as it
+  did before this integration existed.
+
+## Languages
+
+Czech, Danish, Dutch, English, French, German, Italian, Norwegian Bokmål,
+Polish, Portuguese, Russian, Simplified Chinese, Slovak, Spanish, Swedish.
 
 ## Trademarks
 
