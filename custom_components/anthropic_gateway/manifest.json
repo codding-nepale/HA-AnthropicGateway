@@ -1,0 +1,11 @@
+{
+  "domain": "anthropic_gateway",
+  "name": "Anthropic Gateway",
+  "version": "1.0.0",
+  "documentation": "https://github.com/codding-nepale/HA-AnthropicGateway",
+  "issue_tracker": "https://github.com/codding-nepale/HA-AnthropicGateway/issues",
+  "dependencies": [],
+  "codeowners": ["@codding-nepale"],
+  "requirements": [],
+  "iot_class": "cloud_polling"
+}
